@@ -1800,7 +1800,11 @@ document.addEventListener('click',function(e){
         return new Promise(function(){});
       }
       sessionStorage.setItem(mark,'1');
-      return loadContent().then(function(){ patchStore(); hideGate(); render(); addSignout(); });
+      return loadContent().then(function(){
+        /* the search index is built at parse time, when the payload is still empty */
+        try{ buildIdx() }catch(e){}
+        patchStore(); hideGate(); render(); addSignout();
+      });
     });
   }
   function addSignout(){
