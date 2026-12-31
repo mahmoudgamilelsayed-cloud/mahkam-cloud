@@ -1738,9 +1738,14 @@ document.addEventListener('click',function(e){
 
   /* ---- keep saved data in the account, not the device ---- */
   var oSet=localStorage.setItem.bind(localStorage), oRem=localStorage.removeItem.bind(localStorage);
-  var SKIP={}; SKIP['ifrs-isa-theme-v1']=1;            /* theme stays a device preference */
+  /* Nothing in this app's local storage may leave the device: every ifrs-isa-* key holds
+     engagement workpaper data - the engagement registry carries client names, and the
+     per-engagement payload carries ticks, notes, steps and general notes. Kept device-local
+     on purpose, with the app's own JSON backup/restore for moving between devices.
+     SYNC is an allowlist: a key has to be named here to be uploaded. */
+  var SYNC={};
   var pend={}, timer=null, flushing=false;
-  function push(k,v){if(!UID||SKIP[k])return;pend[k]=v;if(timer)clearTimeout(timer);timer=setTimeout(flush,700)}
+  function push(k,v){if(!UID||SYNC[k]!==1)return;pend[k]=v;if(timer)clearTimeout(timer);timer=setTimeout(flush,700)}
   function flush(){
     timer=null; if(!UID)return;
     var rows=Object.keys(pend).map(function(k){return {user_id:UID,key:k,value:pend[k],updated_at:new Date().toISOString()}});
@@ -1762,7 +1767,10 @@ document.addEventListener('click',function(e){
   function hydrate(){
     return SB.from('user_state').select('key,value').then(function(r){
       if(r.error)throw r.error;
-      (r.data||[]).forEach(function(row){if(row.value!==null&&row.value!==undefined)oSet(row.key,row.value)});
+      var rows=r.data||[];
+      rows=rows.filter(function(row){return SYNC[row.key]===1});
+      rows.forEach(function(row){if(row.value!==null&&row.value!==undefined)oSet(row.key,row.value)});
+      return rows.length;
     });
   }
 
@@ -1782,8 +1790,17 @@ document.addEventListener('click',function(e){
   }
 
   function start(){
-    return hydrate().then(loadContent).then(function(){
-      patchStore(); hideGate(); render(); addSignout();
+    var mark='ifrs-isa-hydrated:'+(UID||'');
+    return hydrate().then(function(n){
+      /* the app reads its saved state at parse time, so a device that has never
+         seen this account needs one reload with the rows already in place */
+      if(n>0 && sessionStorage.getItem(mark)!=='1'){
+        sessionStorage.setItem(mark,'1');
+        location.reload();
+        return new Promise(function(){});
+      }
+      sessionStorage.setItem(mark,'1');
+      return loadContent().then(function(){ patchStore(); hideGate(); render(); addSignout(); });
     });
   }
   function addSignout(){
@@ -1794,6 +1811,7 @@ document.addEventListener('click',function(e){
     wrap.innerHTML='<button id="gout" type="button">تسجيل الخروج</button>';
     body.appendChild(wrap);
     document.getElementById('gout').addEventListener('click',function(){
+      try{sessionStorage.clear()}catch(_){}
       SB.auth.signOut().then(function(){location.reload()});
     });
   }
