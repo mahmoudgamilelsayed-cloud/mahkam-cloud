@@ -393,7 +393,8 @@ h3{font-size:var(--t3);font-weight:600;margin:var(--s4) 0 var(--s1)}
 .ddbtn .ddcar{background:var(--card);color:var(--mute);border:1px solid var(--line);border-radius:6px;width:20px;height:20px;font-size:10px}
 .ddpanel{border:1px solid var(--line);border-radius:var(--r2);box-shadow:var(--sh);padding:var(--s2)}
 .ddrow{border-radius:var(--r1);padding:var(--s2) var(--s3);font-size:var(--t3)}
-.ddrow.hl{background:var(--card)}
+.ddrow.hl:not(.on){background:var(--card)}
+.ddrow.on{background:var(--pri);color:var(--on)}
 /* tabs */
 #tabs{gap:var(--s1)}
 #tabs>button::before{background:var(--card);border-color:var(--line)}
@@ -1020,7 +1021,7 @@ function render(){
  else{const pool=grp=='all'?D.P:D.P.filter(x=>x.sheet==grp);const dn=pool.filter(x=>doneSet.has(x.id)).length,tot=pool.length,pct=tot?Math.round(dn*100/tot):0;const shown=openOnly?pool.filter(x=>isOpen(x.id)):pool;const clr=grp=='all'?'':'<button data-clear="'+escA(grp)+'">'+t.clearSheet+'</button>';h='<div class="ptools">'+ddHtml(t)+addBtn(t,'obar-desk')+'<div class="pbar"><div class="ptxt"><b>'+dn+' '+t.doneOf+' '+tot+' ('+pct+'%)</b></div>'+'<div class="pfill"><i style="width:'+pct+'%"></i></div>'+'<div class="pctl"><button data-o="1" aria-pressed="'+openOnly+'">'+(openOnly?t.showAll:t.openOnly)+'</button>'+clr+'</div></div></div>'+addBtn(t,'obar-mob')+pager("sh",grp)+(shown.length?shown.map(pc).join(''):emptyHtml(pool.length?'open':'sheet',t))}
  if(!h)h=emptyHtml("sheet",t);if(openPanel)h=panelHtml()+h;if(notesPanel)h=notesHtml()+h;$("m").innerHTML=h;
  if(id!==_paneId){_paneId=id;const _mp=$("m");if(_mp)_mp.scrollTop=0}
- if(tab=="P"&&ddOpen){const _q=$("ddq");if(_q){try{_q.focus({preventScroll:true})}catch(_){_q.focus()}ddFilter()}}const _v=$("ver");if(_v)_v.textContent="v3.62 · 2027-01-01 · "+OWNER.email;$("exp").textContent=t.exportRep;bkpLabels();
+ if(tab=="P"&&ddOpen){const _q=$("ddq");if(_q){try{_q.focus({preventScroll:true})}catch(_){_q.focus()}ddFilter()}}const _v=$("ver");if(_v)_v.textContent="v3.63 · 2027-01-01 · "+OWNER.email;$("exp").textContent=t.exportRep;bkpLabels();
 $("hmoreLab").textContent=t.eng;var _hn=$("hmoreName");_hn.textContent="";_hn.appendChild(document.createTextNode(engLabel()));if(engMeta()){var _hm=document.createElement("span");_hm.className="hmeta";_hm.textContent=" · "+engMeta();_hn.appendChild(_hm)}$("hmore").title=$("hmoreName").textContent;if($("engsec"))$("engsec").innerHTML=engPanelHtml();syncHdrMore();
 setHdr();treeRender();
 }
@@ -1317,7 +1318,7 @@ const T4={ar:{bkp:"نسخة احتياطية",rst:"استعادة من نسخة"
 en:{bkp:"Backup",rst:"Restore",bkpMade:"Backup created: {n} keys. Keep the file in Drive or somewhere safe.",bkpFail:"Could not create the backup in this browser.",rstInvalid:"That file is not a valid backup. Nothing was changed.",rstEmpty:"The file has no app data. Nothing was changed.",rstSummary:"This file has {e} and {n} keys, exported {d}, app version {v}.",rstWarn:"Restoring replaces what is saved on this device. Anything not in the file will be lost.",rstConfirm:"Confirm restore",rstCancel:"Cancel",rstDone:"Restored. Reopen the app if the data does not show.",noneEng:"no engagements"}};
 Object.keys(T4.ar).forEach(k=>{T.ar[k]=T4.ar[k];T.en[k]=T4.en[k]});
 var HB={};
-const APPVER="v3.62 · 2027-01-01",BKPFMT="ifrs-isa-backup";
+const APPVER="v3.63 · 2027-01-01",BKPFMT="ifrs-isa-backup";
 let pendingBkp=null;
 function bkpKeys(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf("ifrs-isa-")===0)out.push(k)}}catch(e){}return out.sort()}
 function buildBackup(){const keys={},list=bkpKeys();list.forEach(function(k){keys[k]=localStorage.getItem(k)});
